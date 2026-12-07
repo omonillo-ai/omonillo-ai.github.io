@@ -691,7 +691,8 @@ function startTour(){if(TOUR.on)return;document.body.classList.remove('sheet');d
  const stop=(c,t,s2)=>({c,t,s:s2,a0:.55});
  const list=[];
  const ord=rooms.map((r,i)=>i);const ci=A.findIndex(a=>a.theme&&a.theme.crm);if(ci>0){ord.splice(ci,1);ord.unshift(ci)}   // бренд-хона (CRM) биринчи
- ord.forEach(i=>{const v=new THREE.Vector3();rooms[i].g.getWorldPosition(v);v.y=.7;list.push(stop(v,A[i].n,A[i].r||A[i].b))});
+ const CF=window.TOURCFG||{};   // видео ёзиш учун ташқи созлама (одатда бўш)
+ ord.forEach(i=>{if(CF.onlyOn&&!A[i].on)return;const v=new THREE.Vector3();rooms[i].g.getWorldPosition(v);v.y=.7;list.push(stop(v,A[i].n,A[i].r||A[i].b))});
  const at=(c,ang)=>new THREE.Vector3(c.x+Math.sin(ang)*Math.cos(EL)*D,c.y+Math.sin(EL)*D,c.z+Math.cos(ang)*Math.cos(EL)*D);
  if(LOB){const rt=new THREE.Vector3(LOBX,.7,.8),FZ=(PD+.5)/2,ra=Math.atan2(fdir.x,fdir.z),ph=sw/sh<.8;   // 1) ресепшн: эшик олдидан, «Хуш келибсиз» олд планда
   const p1=new THREE.Vector3(LOBX,ph?4.6:2.7,FZ+(ph?7.5:7.8)),t1=new THREE.Vector3(LOBX,ph?1.0:2.15,-1.6);
@@ -703,12 +704,13 @@ function startTour(){if(TOUR.on)return;document.body.classList.remove('sheet');d
  list.forEach((p,k)=>{st.push({pos:at(p.c,p.a0),tgt:p.c,move:4.2/TZ,arc:k?7:4,hold:0});   // кўтарилиб, учиб, хонага тушади
   st.push({orbit:1,c:p.c,a0:p.a0,el:EL,d:D,dur:16/TZ,t:p.t,s:p.s})});                      // 1 марта тўлиқ айланади
  st.push({pos:home,tgt:C,move:4/TZ,arc:5,hold:2.5/TZ,t:'AI агентлар офиси',s:'Omonillo Ziyo · omonillo-ai.github.io/office'});
+ if(CF.edit)CF.edit(st);
  TOUR.steps=st;TOUR.k=-1;TOUR.ez=ez;TOUR.on=true;nextStep(clk.getElapsedTime())}
 function nextStep(t){TOUR.k++;TOUR.t0=t;TOUR.fp.copy(cam.position);TOUR.ft.copy(ctl.target);const s=TOUR.steps[TOUR.k];
  if(!s){stopTour();return}
  if(s.orbit){cap(s.t,s.s)}else if(s.t){cap(null);setTimeout(()=>{if(TOUR.on&&TOUR.steps[TOUR.k]===s)cap(s.t,s.s)},s.move*700)}else cap(null)}
 function tourTick(t){const s=TOUR.steps[TOUR.k];if(!s)return;const e=t-TOUR.t0;
- if(s.orbit){const m=Math.min(1,e/s.dur),a=s.a0+m*Math.PI*2;   // текис тезликда айланади
+ if(s.orbit){const m=Math.min(1,e/s.dur),a=s.a0+m*Math.PI*2*(s.turn||1);   // текис тезликда айланади
   cam.position.set(s.c.x+Math.sin(a)*Math.cos(s.el)*s.d,s.c.y+Math.sin(s.el)*s.d,s.c.z+Math.cos(a)*Math.cos(s.el)*s.d);ctl.target.copy(s.c);
   if(m>.86)capEl.classList.remove('on');if(e>=s.dur)nextStep(t);return}
  const m=Math.min(1,e/s.move),q=TOUR.ez(m);cam.position.lerpVectors(TOUR.fp,s.pos,q);if(s.arc)cam.position.y+=Math.sin(Math.PI*q)*s.arc;ctl.target.lerpVectors(TOUR.ft,s.tgt,q);
