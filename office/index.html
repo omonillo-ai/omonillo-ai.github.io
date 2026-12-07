@@ -680,6 +680,7 @@ async function sync(){let d;try{const r=await fetch(API+'/feed',{cache:'no-store
 sync();setInterval(()=>{if(!document.hidden)sync()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 // ===== Тур: офисни секин айланиб, хоналарни бирма-бир кўрсатади (экранни ёзиб олиш учун) =====
 const TOUR={on:false,steps:[],k:0,t0:0,fp:new THREE.Vector3(),ft:new THREE.Vector3()},capEl=$('#cap');
+window.__tourDbg={TOUR,get t(){return clk.getElapsedTime()}};   // видео ёзиш учун
 function cap(t,s){if(!t){capEl.classList.remove('on');return}capEl.querySelector('b').textContent=t;capEl.querySelector('span').textContent=s||'';capEl.classList.add('on')}
 // Тур: аввал бренд (ресепшн логоси), кейин ҳар бир хонага тушиб 1 марта секин айланади, кўтарилиб кейингисига ўтади.
 // Тезлик: ?tez=0.5 (секинроқ), ?tez=2 (тезроқ). Телефонда (тик экран) камера узоқлашади — хона тўлиқ сиғади.
